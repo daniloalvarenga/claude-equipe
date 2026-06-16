@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia de Tokens · Claude Pro Compartilhado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #07101F;
+      --card:        #0C1828;
+      --card-deep:   #091421;
+      --border:      #192E4A;
+      --border-hi:   #264A70;
+      --text:        #E0EAF8;
+      --muted:       #5A7898;
+      --green:       #2DD48A;
+      --green-dim:   rgba(45,212,138,.11);
+      --amber:       #F5B731;
+      --amber-dim:   rgba(245,183,49,.09);
+      --orange:      #F97316;
+      --orange-dim:  rgba(249,115,22,.09);
+      --red:         #F06B6B;
+      --red-dim:     rgba(240,107,107,.09);
+      --blue:        #38BDF8;
+      --purple:      #A78BFA;
+      --purple-dim:  rgba(167,139,250,.09);
+      --teal:        #2DD4BF;
+      --teal-dim:    rgba(45,212,191,.09);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, rgba(45,212,138,.032) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none; z-index: 0;
+    }
+
+    .page {
+      position: relative; z-index: 1;
+      max-width: 1040px; margin: 0 auto;
+      padding: 0 20px 90px;
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeUp  { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float   { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+    @keyframes shimmer { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+    @keyframes fillBar { from { width:0; } }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 68px 0 44px;
+      animation: fadeUp .6s ease both;
+    }
+    .hero-icon { font-size: 54px; display:block; margin-bottom:16px; animation: float 5s ease-in-out infinite; }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 5vw, 58px);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(115deg, var(--green), var(--blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 15.5px; color: var(--muted); max-width: 440px; margin: 0 auto; }
+
+    /* ── SHARED PLAN ALERT ── */
+    .shared-alert {
+      background: linear-gradient(135deg, rgba(245,183,49,.08), rgba(249,115,22,.05));
+      border: 1.5px solid rgba(245,183,49,.28);
+      border-radius: 18px;
+      padding: 18px 24px;
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 28px;
+      animation: fadeUp .65s ease .05s both;
+    }
+    .shared-ico { font-size: 30px; flex-shrink: 0; }
+    .shared-body strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px; font-weight: 700;
+      color: var(--amber); display: block; margin-bottom: 3px;
+    }
+    .shared-body span { font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .shared-body span b { color: var(--text); }
+
+    /* ── SEC LABEL ── */
+    .sec-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 18px;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 15px;
+    }
+    .sec-label .badge-pill {
+      font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+      background: var(--green-dim); border: 1px solid rgba(45,212,138,.25);
+      color: var(--green); padding: 2px 10px; border-radius: 100px;
+    }
+
+    /* ── MODEL WRAP ── */
+    .model-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 26px 22px;
+      margin-bottom: 22px;
+      animation: fadeUp .7s ease .1s both;
+    }
+    .model-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+    }
+
+    /* ── MODEL GRID: Sonnet wider ── */
+    .model-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .mcard {
+      border-radius: 17px; padding: 0 0 18px; overflow: hidden;
+      position: relative; display: flex; flex-direction: column;
+    }
+    .mcard.son {
+      background: linear-gradient(155deg, rgba(45,212,138,.08), rgba(56,189,248,.04));
+      border: 2px solid rgba(45,212,138,.38);
+      box-shadow: 0 0 28px rgba(45,212,138,.07);
+    }
+    .mcard.opu {
+      background: rgba(167,139,250,.05);
+      border: 1.5px solid rgba(167,139,250,.2);
+    }
+
+    /* Sonnet shimmer banner */
+    .sonnet-banner {
+      background: linear-gradient(90deg, #2DD48A 0%, #38BDF8 50%, #2DD48A 100%);
+      background-size: 200% auto;
+      animation: shimmer 3s linear infinite;
+      padding: 9px 20px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .sonnet-banner span {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12.5px; font-weight: 800;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: #05101E;
+    }
+    .sonnet-banner .star { font-size: 14px; }
+
+    .mcard-body { padding: 18px 18px 0; flex: 1; display: flex; flex-direction: column; }
+
+    .mname {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px; font-weight: 700;
+      margin-bottom: 7px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .mname.g { color: var(--green); }
+    .mname.p { color: var(--purple); }
+
+    .mdesc { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+
+    /* Meter */
+    .meter-lbl {
+      font-size: 10.5px; font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .meter-row { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+    .meter-track {
+      flex: 1; height: 9px;
+      background: rgba(255,255,255,.05);
+      border-radius: 100px; overflow: hidden;
+    }
+    .mfill { height: 100%; border-radius: 100px; animation: fillBar 1.5s cubic-bezier(.22,1,.36,1) both; }
+    .mfill.g { width:18%; background:linear-gradient(90deg,#2DD48A,#38BDF8); animation-delay:.3s; }
+    .mfill.p { width:87%; background:linear-gradient(90deg,#A78BFA,#F06B6B); animation-delay:.5s; }
+    .meter-val { font-size: 13px; font-weight: 700; flex-shrink: 0; font-family: 'Space Grotesk', sans-serif; }
+    .meter-val.g { color: var(--green); }
+    .meter-val.p { color: var(--red); }
+    .meter-note { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+
+    /* Sonnet use cases */
+    .sonnet-uses {
+      background: rgba(45,212,138,.06);
+      border: 1px solid rgba(45,212,138,.15);
+      border-radius: 12px; padding: 12px 14px;
+      margin-bottom: 12px; flex: 1;
+    }
+    .uses-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--green); margin-bottom: 9px;
+    }
+    .uses-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .use-chip {
+      font-size: 12px; color: var(--muted);
+      background: rgba(45,212,138,.07);
+      border: 1px solid rgba(45,212,138,.14);
+      border-radius: 100px; padding: 3px 11px;
+    }
+
+    /* Sonnet "when in doubt" rule */
+    .sonnet-rule {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(45,212,138,.06);
+      border-left: 3px solid var(--green);
+      border-radius: 0 10px 10px 0; padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .sonnet-rule-ico { font-size: 16px; flex-shrink: 0; }
+    .sonnet-rule p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .sonnet-rule p strong { color: var(--green); }
+
+    /* Tags */
+    .mtags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px; }
+    .mtag {
+      font-size: 11px; font-weight: 600;
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .mtag.g { background: var(--green-dim); color: var(--green); }
+    .mtag.p { background: var(--purple-dim); color: var(--purple); }
+    .mtag.r { background: rgba(240,107,107,.1); color: var(--red); }
+
+    /* Opus criteria */
+    .opus-criteria {
+      background: rgba(167,139,250,.07);
+      border: 1px solid rgba(167,139,250,.18);
+      border-radius: 12px; padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .opus-criteria-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--purple); margin-bottom: 8px;
+    }
+    .opus-criteria ul { list-style: none; }
+    .opus-criteria ul li {
+      font-size: 12.5px; color: var(--muted);
+      padding: 2.5px 0 2.5px 18px; position: relative; line-height: 1.5;
+    }
+    .opus-criteria ul li::before { content: '→'; position:absolute; left:0; color: var(--purple); }
+
+    /* Equiv badge */
+    .equiv {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(240,107,107,.08);
+      border: 1px solid rgba(240,107,107,.2);
+      border-radius: 11px; padding: 11px 14px;
+      margin-bottom: 12px;
+    }
+    .equiv-ico { font-size: 18px; flex-shrink:0; }
+    .equiv p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .equiv p strong { color: var(--text); }
+
+    /* ── CHATS LONGOS — full width ── */
+    .long-chat-card {
+      background: var(--red-dim);
+      border: 1.5px solid rgba(240,107,107,.22);
+      border-radius: 20px; padding: 24px 28px;
+      margin-bottom: 22px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;
+      animation: fadeUp .7s ease .14s both;
+    }
+    .long-chat-left h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px; font-weight: 700; color: var(--red);
+      display: flex; align-items: center; gap: 9px;
+      margin-bottom: 10px;
+    }
+    .long-chat-left p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .long-chat-left p strong { color: var(--text); }
+    .long-chat-right {
+      background: rgba(0,0,0,.2); border: 1px solid rgba(240,107,107,.15);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .flow-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      color: var(--muted); margin-bottom: 12px;
+    }
+    .flow-steps { display: flex; flex-direction: column; gap: 8px; }
+    .flow-step {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .flow-num {
+      width: 24px; height: 24px; flex-shrink: 0;
+      border-radius: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700;
+    }
+    .flow-num.bad  { background: rgba(240,107,107,.15); color: var(--red); }
+    .flow-num.ok   { background: rgba(45,212,191,.12);  color: var(--teal); }
+    .flow-num.good { background: rgba(45,212,138,.12);  color: var(--green); }
+    .flow-step p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .flow-step p strong { color: var(--text); }
+    .flow-connector { width: 24px; text-align: center; font-size: 11px; color: var(--border-hi); flex-shrink:0; }
+
+    /* ── UNIFIED SECTION: Antes de Abrir o Claude ── */
+    .before-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 28px 24px;
+      margin-bottom: 22px;
+      animation: fadeUp .7s ease .18s both;
+    }
+    .before-intro {
+      display: flex; align-items: flex-start; gap: 14px;
+      margin-bottom: 22px;
+    }
+    .before-intro-icon { font-size: 36px; flex-shrink: 0; margin-top: 2px; }
+    .before-intro h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px; font-weight: 700; color: var(--teal); margin-bottom: 6px;
+    }
+    .before-intro p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+    .before-intro p strong { color: var(--text); }
+
+    /* AI grid */
+    .free-ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 11px;
+      margin-bottom: 24px;
+    }
+    .ai-card {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 12px 14px;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .ai-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hi);
+      box-shadow: 0 10px 28px rgba(0,0,0,.32);
+    }
+    .ai-logo-wrap {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: rgba(255,255,255,.04);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .ai-logo-wrap img { width: 28px; height: 28px; object-fit: contain; }
+    .ai-logo-wrap .fallback { font-size: 22px; line-height:1; }
+    .ai-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 700;
+      color: var(--text); text-align: center;
+    }
+    .ai-cta {
+      font-size: 11.5px; color: var(--muted);
+      text-align: center; line-height: 1.45;
+    }
+    .ai-badge {
+      font-size: 10px; font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      padding: 2px 9px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    .ai-badge.gratis  { background: var(--green-dim); color: var(--green); }
+    .ai-badge.ctx     { background: var(--teal-dim);  color: var(--teal); }
+    .ai-badge.power   { background: var(--purple-dim); color: var(--purple); }
+
+    /* Prompt divider */
+    .prompt-divider {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 16px;
+    }
+    .pd-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+    .pd-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11.5px; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+
+    /* Prompt example */
+    .ex-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ex {
+      border-radius: 10px; padding: 13px 15px;
+      font-size: 13px; line-height: 1.55; font-style: italic;
+    }
+    .ex.bad  { background: rgba(240,107,107,.09); border:1px solid rgba(240,107,107,.2); color:#FFB0BB; }
+    .ex.good { background: rgba(45,212,138,.07);  border:1px solid rgba(45,212,138,.2);  color:#85FFD6; }
+    .ex-lbl {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: 6px; font-style: normal;
+    }
+    .ex.bad  .ex-lbl { color: var(--red); }
+    .ex.good .ex-lbl { color: var(--green); }
+
+    /* ── TIPS GRID ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));
+      gap: 13px; margin-bottom: 38px;
+      animation: fadeUp .7s ease .24s both;
+    }
+    .tip {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 20px 20px 18px;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .tip:hover { transform: translateY(-4px); border-color: var(--border-hi); }
+    .tip.orange-tip {
+      background: rgba(249,115,22,.06);
+      border: 1.5px solid rgba(249,115,22,.28);
+    }
+    .tip.orange-tip:hover { border-color: rgba(249,115,22,.5); }
+    .tip.orange-tip h3 { color: var(--orange); }
+    .tip-ico { font-size: 28px; display: block; margin-bottom: 10px; }
+    .tip h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px; font-weight: 700; margin-bottom: 6px;
+    }
+    .tip p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .tip p strong { color: var(--text); }
+
+    /* ── GOLDEN RULE ── */
+    .golden {
+      background: linear-gradient(135deg, rgba(45,212,138,.07), rgba(56,189,248,.05));
+      border: 1px solid rgba(45,212,138,.2);
+      border-radius: 22px; padding: 38px 30px;
+      text-align: center; margin-bottom: 30px;
+      animation: fadeUp .7s ease .3s both;
+    }
+    .golden .crown-ico { font-size: 40px; display:block; margin-bottom:12px; animation: float 5s ease-in-out infinite; }
+    .golden h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px; font-weight: 800; color: var(--green); margin-bottom: 14px;
+    }
+    .formula {
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 9px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px; font-weight: 600; margin-bottom: 10px;
+    }
+    .pill {
+      background: rgba(45,212,138,.1); border: 1px solid rgba(45,212,138,.22);
+      color: var(--green); padding: 5px 14px; border-radius: 100px;
+    }
+    .plus { color: var(--muted); font-size: 17px; }
+    .eq   { color: var(--amber); font-size: 19px; font-weight: 800; }
+    .result {
+      display: inline-block;
+      background: linear-gradient(115deg, var(--green), var(--blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      font-size: 16px; font-weight: 800;
+    }
+    .golden p { font-size: 14px; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; padding: 18px 0; font-size: 12px; color: var(--muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .model-grid     { grid-template-columns: 1fr; }
+      .long-chat-card { grid-template-columns: 1fr; }
+      .ex-pair        { grid-template-columns: 1fr; }
+      .shared-alert   { flex-direction: column; gap: 10px; }
+      .model-wrap, .before-wrap { padding: 20px 16px 18px; }
+      .golden  { padding: 26px 18px; }
+      .before-intro { flex-direction: column; gap: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <span class="hero-icon">🧠</span>
+    <h1>Economize <span class="grad">Tokens</span><br>no Claude Pro</h1>
+    <p class="hero-sub">Guia visual para três pessoas que compartilham o mesmo plano — gastar menos é um gesto para o grupo.</p>
+  </div>
+
+  <!-- ── SHARED PLAN ALERT ── -->
+  <div class="shared-alert">
+    <div class="shared-ico">👥</div>
+    <div class="shared-body">
+      <strong>Vocês são 3 no mesmo limite</strong>
+      <span>O plano compartilhado tem um limite único de tokens. Cada escolha de modelo <b>afeta todo o grupo</b> — não só quem está usando. Usar com consciência é respeitar quem divide o plano com você.</span>
+    </div>
+  </div>
+
+  <!-- ── MODEL COMPARISON ── -->
+  <div class="model-wrap">
+    <div class="model-head">
+      <div class="sec-label">⚡ Escolha o modelo certo <span class="badge-pill">Decisão nº 1</span></div>
+    </div>
+
+    <div class="model-grid">
+
+      <!-- SONNET -->
+      <div class="mcard son">
+        <div class="sonnet-banner">
+          <span class="star">★</span>
+          <span>Modelo recomendado — use este 95% do tempo</span>
+          <span class="star">★</span>
+        </div>
+        <div class="mcard-body">
+          <div class="mname g">✅ Claude Sonnet</div>
+          <p class="mdesc">Rápido, inteligente e eficiente. Resolve praticamente qualquer tarefa do dia a dia com muito menos consumo.</p>
+
+          <div class="meter-lbl">Autoconsumo por mensagem no plano</div>
+          <div class="meter-row">
+            <div class="meter-track"><div class="mfill g"></div></div>
+            <span class="meter-val g">~18%</span>
+          </div>
+          <p class="meter-note">18 unidades do limite compartilhado por resposta</p>
+
+          <div class="sonnet-uses">
+            <div class="uses-title">✨ Serve para quase tudo:</div>
+            <div class="uses-chips">
+              <span class="use-chip">Textos e posts</span>
+              <span class="use-chip">Resumos e análises</span>
+              <span class="use-chip">Planejar e criar apps</span>
+              <span class="use-chip">Codar</span>
+              <span class="use-chip">Revisão de código</span>
+              <span class="use-chip">Ideias e brainstorming</span>
+              <span class="use-chip">Revisão e edição</span>
+              <span class="use-chip">Perguntas e pesquisa</span>
+            </div>
+          </div>
+
+          <div class="sonnet-rule">
+            <span class="sonnet-rule-ico">💡</span>
+            <p>Não tem certeza qual modelo usar? <strong>Use o Sonnet. Sempre.</strong></p>
+          </div>
+
+        </div>
+        <div class="mtags">
+          <span class="mtag g">Uso geral</span>
+          <span class="mtag g">Econômico</span>
+          <span class="mtag g">Rápido</span>
+          <span class="mtag g">Ideal para o grupo</span>
+        </div>
+      </div>
+
+      <!-- OPUS -->
+      <div class="mcard opu">
+        <div class="mcard-body">
+          <div class="mname p">⚠️ Claude Opus</div>
+          <p class="mdesc">Ferramenta de nicho para código de altíssima densidade. Altamente capaz, mas com custo elevado — impacta o limite de todo o grupo.</p>
+
+          <div class="meter-lbl">Autoconsumo por mensagem no plano</div>
+          <div class="meter-row">
+            <div class="meter-track"><div class="mfill p"></div></div>
+            <span class="meter-val p">~87%</span>
+          </div>
+          <p class="meter-note" style="color:var(--red);opacity:.8;">87 unidades por resposta — quase 5× mais que o Sonnet</p>
+
+          <div class="equiv">
+            <span class="equiv-ico">⚖️</span>
+            <p><strong>1 resposta no Opus ≈ 5 respostas no Sonnet</strong> para o limite compartilhado do grupo.</p>
+          </div>
+
+          <div class="opus-criteria">
+            <div class="opus-criteria-title">🔬 Faz sentido usar quando o projeto for:</div>
+            <ul>
+              <li>Base de código muito densa (+30k linhas)</li>
+              <li>Refatoração arquitetural profunda e ampla</li>
+              <li>Múltiplos sistemas complexos interligados</li>
+              <li>Revisão de lógica crítica em larga escala</li>
+            </ul>
+          </div>
+
+        </div>
+        <div class="mtags" style="padding-bottom:2px;">
+          <span class="mtag p">Código muito denso</span>
+          <span class="mtag r">Alto custo para o grupo</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── CHATS LONGOS — full width ── -->
+  <div class="long-chat-card">
+    <div class="long-chat-left">
+      <h3>💬 Chats longos custam caro</h3>
+      <p>
+        Cada mensagem nova carrega o <strong>histórico inteiro</strong> como contexto. Quanto mais longa a sessão, mais tokens cada resposta gasta — mesmo para perguntas simples.<br><br>
+        <strong>Solução:</strong> extraia as decisões do chat atual, abra uma nova sessão, cole o resumo e continue. A qualidade é a mesma — ou melhor — gastando muito menos.
+      </p>
+    </div>
+    <div class="long-chat-right">
+      <div class="flow-title">Como fazer na prática</div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <span class="flow-num bad">1</span>
+          <p>Chat ficou longo — <strong>pare aqui</strong></p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-connector">↓</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num ok">2</span>
+          <p>Escreva um <strong>resumo das decisões</strong> tomadas</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-connector">↓</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num ok">3</span>
+          <p>Abra um <strong>chat novo</strong> e cole o resumo</p>
+        </div>
+        <div class="flow-step">
+          <span class="flow-connector">↓</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num good">4</span>
+          <p>Continue de onde parou — <strong>mais leve</strong> ✅</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── UNIFIED: Antes de Abrir o Claude ── -->
+  <div class="before-wrap">
+
+    <div class="before-intro">
+      <div class="before-intro-icon">🎯</div>
+      <div>
+        <h3>Antes de abrir o Claude: planeje de graça</h3>
+        <p>
+          Use uma IA gratuita para pensar em voz alta, rascunhar e estruturar o problema.
+          Chegue ao Claude com a ideia clara e o prompt já enxuto —
+          <strong>sem idas e vindas, sem tokens desperdiçados.</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="sec-label" style="font-size:14px; margin-bottom:12px;">🆓 IAs Gratuitas — clique para abrir</div>
+
+    <div class="free-ai-grid">
+
+      <a href="https://chat.deepseek.com/" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=chat.deepseek.com&sz=64" alt="DeepSeek"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🔵</span>'">
+        </div>
+        <span class="ai-name">DeepSeek</span>
+        <span class="ai-cta">Organize sua lógica aqui — raciocínio gratuito e sem limite</span>
+        <span class="ai-badge gratis">R1 grátis</span>
+      </a>
+
+      <a href="https://agent.minimax.io/" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=agent.minimax.io&sz=64" alt="MiniMax"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🟣</span>'">
+        </div>
+        <span class="ai-name">MiniMax</span>
+        <span class="ai-cta">Modelo M3 poderoso — código e análise densa sem custo</span>
+        <span class="ai-badge power">M3 grátis</span>
+      </a>
+
+      <a href="https://www.kimi.com/" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=kimi.com&sz=64" alt="Kimi"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🌙</span>'">
+        </div>
+        <span class="ai-name">Kimi</span>
+        <span class="ai-cta">Cole PDFs e documentos inteiros — contexto ilimitado</span>
+        <span class="ai-badge ctx">Contexto gigante</span>
+      </a>
+
+      <a href="https://chat.qwen.ai/" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=chat.qwen.ai&sz=64" alt="Qwen"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🟠</span>'">
+        </div>
+        <span class="ai-name">Qwen</span>
+        <span class="ai-cta">Rascunhos rápidos, sem burocracia — multilíngue e preciso</span>
+        <span class="ai-badge gratis">Rápido</span>
+      </a>
+
+      <a href="https://aistudio.xiaomimimo.com/#/c" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=xiaomimimo.com&sz=64" alt="MiMo"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🟡</span>'">
+        </div>
+        <span class="ai-name">MiMo</span>
+        <span class="ai-cta">Estruture qualquer ideia aqui antes de ir ao Claude</span>
+        <span class="ai-badge gratis">Gratuito</span>
+      </a>
+
+      <a href="https://ernie.baidu.com/" target="_blank" rel="noopener" class="ai-card">
+        <div class="ai-logo-wrap">
+          <img src="https://www.google.com/s2/favicons?domain=ernie.baidu.com&sz=64" alt="Ernie"
+               onerror="this.parentElement.innerHTML='<span class=&quot;fallback&quot;>🔴</span>'">
+        </div>
+        <span class="ai-name">Ernie</span>
+        <span class="ai-cta">Pesquise e estruture textos longos — IA robusta do Baidu</span>
+        <span class="ai-badge gratis">Gratuito</span>
+      </a>
+
+    </div>
+
+    <!-- Prompt example merged here -->
+    <div class="prompt-divider">
+      <div class="pd-line"></div>
+      <span class="pd-text">✏️ Depois, escreva assim no Claude:</span>
+      <div class="pd-line"></div>
+    </div>
+
+    <div class="ex-pair">
+      <div class="ex bad">
+        <span class="ex-lbl">❌ Gordura no prompt — evite</span>
+        "Você é um assistente especialista em marketing digital com 20 anos de experiência, especializado em copywriting persuasivo, SEO e branding para pequenas empresas. Responda sempre de forma profissional…"
+      </div>
+      <div class="ex good">
+        <span class="ex-lbl">✅ Direto ao ponto — faça assim</span>
+        "Me ajude a escrever um post de Instagram para vender um curso de Excel."
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TIPS GRID ── -->
+  <div class="sec-label" style="margin:6px 0 14px;">💡 Mais boas práticas</div>
+  <div class="tips-grid">
+
+    <div class="tip orange-tip">
+      <span class="tip-ico">🆕</span>
+      <h3>Um assunto, um chat</h3>
+      <p>Nunca misture temas na mesma sessão. <strong>Cada assunto novo = chat novo.</strong> Isso evita acúmulo de contexto, mantém as respostas focadas e economiza muito.</p>
+    </div>
+
+    <div class="tip">
+      <span class="tip-ico">✂️</span>
+      <h3>Peça respostas curtas</h3>
+      <p>Inclua no prompt: <strong>"seja conciso"</strong>, <strong>"máximo 3 parágrafos"</strong> ou <strong>"só os pontos principais"</strong>. Resposta menor = menos tokens gastos.</p>
+    </div>
+
+    <div class="tip">
+      <span class="tip-ico">🧩</span>
+      <h3>Desative o Extended Thinking</h3>
+      <p>O "raciocínio estendido" consome <strong>tokens extras invisíveis</strong>. Deixe desativado por padrão — use só quando precisar de análise muito profunda.</p>
+    </div>
+
+    <div class="tip">
+      <span class="tip-ico">📁</span>
+      <h3>Cuidado com Projects</h3>
+      <p>O contexto do Project é <strong>adicionado em toda mensagem automaticamente</strong>. Instrução longa no Project = tokens extras em cada resposta.</p>
+    </div>
+
+    <div class="tip">
+      <span class="tip-ico">🔍</span>
+      <h3>Web Search só quando precisar</h3>
+      <p>Deep Research e busca na web consomem mais. Use <strong>apenas para informações atuais</strong> que o Claude definitivamente não tem.</p>
+    </div>
+
+    <div class="tip">
+      <span class="tip-ico">📄</span>
+      <h3>Arquivos grandes pesam</h3>
+      <p>PDFs longos, <strong>imagens em alta resolução</strong> ou vários arquivos de uma vez aumentam bastante o consumo. Envie só o necessário.</p>
+    </div>
+
+  </div>
+
+  <!-- ── GOLDEN RULE ── -->
+  <div class="golden">
+    <span class="crown-ico">👑</span>
+    <h2>Regra de Ouro</h2>
+    <div class="formula">
+      <span class="pill">Rascunho grátis</span>
+      <span class="plus">+</span>
+      <span class="pill">Sessão curta</span>
+      <span class="plus">+</span>
+      <span class="pill">Sonnet</span>
+      <span class="plus">+</span>
+      <span class="pill">Prompt direto</span>
+      <span class="eq">=</span>
+      <span class="result">Máxima eficiência</span>
+    </div>
+    <p>Todos ganham quando cada um usa com consciência. 🤝</p>
+
+    <div style="margin-top:28px; border-top:1px solid rgba(45,212,138,.15); padding-top:22px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="font-size:18px;">⚠️</span>
+        <span style="font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--amber);">Regras do Plano Compartilhado</span>
+      </div>
+      <div style="background:rgba(245,183,49,.07); border:1.5px solid rgba(245,183,49,.22); border-radius:14px; padding:16px 20px; text-align:left;">
+        <p style="font-size:13.5px; color:var(--muted); line-height:1.7; margin:0;">
+          🚫 <strong style="color:var(--text);">Não altere arquivos dos outros usuários.</strong><br>
+          Não edite, delete ou acrescente arquivos em projetos alheios.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Claude Pro Token Guide · Plano compartilhado — use bem para todos usarem mais</p>
+  </div>
+
+</div>
+</body>
+</html>
